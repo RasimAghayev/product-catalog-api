@@ -1,0 +1,16 @@
+name: product-catalog-api
+type: service
+description: >-
+  A JSON catalogue API (Laravel 13, PHP 8.5, PostgreSQL 18): a category tree
+  with subcategories, and products with a price range and soft delete,
+  protected by Sanctum token auth.
+provides:
+  - api: docs/api.md
+depends_on:
+  services:
+    - postgres
+  libraries:
+    - laravel/framework@^13.0
+    - laravel/sanctum@^4.0
+runs_standalone: true
+related: []
