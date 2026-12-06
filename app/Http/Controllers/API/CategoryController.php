@@ -84,6 +84,13 @@ class CategoryController extends BaseController
             return $this->sendError('Category used other product.');
         }
 
+        // A category that still has subcategories is not deleted silently: the
+        // children would be detached from the tree by the ON DELETE SET NULL
+        // rule without the caller knowing.
+        if ($category->subcategory()->exists()) {
+            return $this->sendError('Category has subcategories.');
+        }
+
         $category->delete();
 
         return $this->sendResponse([], 'Category deleted successfully.');

@@ -160,4 +160,20 @@ class CategoryApiTest extends TestCase
 
         $this->assertDatabaseHas('categories', ['id' => $category->id]);
     }
+
+    public function test_a_category_with_a_subcategory_is_not_deleted(): void
+    {
+        $parent = Category::factory()->create();
+        Category::factory()->create(['parent_id' => $parent->id]);
+
+        Sanctum::actingAs(User::factory()->create());
+
+        // Before, the children were detached silently by the ON DELETE SET NULL
+        // rule; the delete is now refused while the category still has children.
+        $this->deleteJson(self::ENDPOINT.'/'.$parent->id)
+            ->assertStatus(404)
+            ->assertJsonPath('message', 'Category has subcategories.');
+
+        $this->assertDatabaseHas('categories', ['id' => $parent->id]);
+    }
 }

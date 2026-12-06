@@ -8,11 +8,17 @@ use App\Models\Product;
 use App\Support\PerPage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProductController extends BaseController
 {
     /**
      * Display a listing of the resource.
+     *
+     * The listing is the catalogue history: it includes soft-deleted products
+     * (withTrashed), so a deleted product stays visible in the list. A single
+     * product (show/update) is only found while it is not trashed, so a trashed
+     * product answers 404 there. This asymmetry is the intended contract.
      */
     public function index(Request $request): JsonResponse
     {
@@ -34,8 +40,14 @@ class ProductController extends BaseController
         $categoryIds = $data['categories'];
         unset($data['categories']);
 
-        $product = Product::create($data);
-        $product->categories()->sync($categoryIds);
+        // The product row and its category links are written together: a
+        // failure of the sync must not leave a product without its categories.
+        $product = DB::transaction(function () use ($data, $categoryIds) {
+            $product = Product::create($data);
+            $product->categories()->sync($categoryIds);
+
+            return $product;
+        });
 
         $product->load('categories');
 
@@ -71,11 +83,16 @@ class ProductController extends BaseController
         $categoryIds = $data['categories'];
         unset($data['categories']);
 
-        $product->update($data);
+        // The product update and its category sync are written together: a
+        // failure of the sync must not leave the product half updated.
+        DB::transaction(function () use ($product, $data, $categoryIds) {
+            $product->update($data);
 
-        // The categories were not touched by the update before, so a product
-        // kept the categories it was created with.
-        $product->categories()->sync($categoryIds);
+            // The categories were not touched by the update before, so a product
+            // kept the categories it was created with.
+            $product->categories()->sync($categoryIds);
+        });
+
         $product->load('categories');
 
         return $this->sendResponse(new ProductResource($product), 'Product updated successfully.');

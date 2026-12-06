@@ -199,4 +199,51 @@ class ProductApiTest extends TestCase
 
         $this->assertSoftDeleted('products', ['id' => $product->id]);
     }
+
+    public function test_the_listing_keeps_a_trashed_product_but_show_does_not_find_it(): void
+    {
+        $product = Product::factory()->create();
+        $product->delete();
+
+        // Documented contract: the listing is the catalogue history and keeps
+        // soft-deleted products, while a single product answers 404 once trashed.
+        $this->getJson(self::ENDPOINT)
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $product->id);
+
+        $this->getJson(self::ENDPOINT.'/'.$product->id)
+            ->assertStatus(404)
+            ->assertJsonPath('message', 'Product not found.');
+    }
+
+    public function test_the_creation_is_rolled_back_when_the_category_sync_fails(): void
+    {
+        $categories = Category::factory()->count(2)->create();
+        Sanctum::actingAs(User::factory()->create());
+
+        // Force a failure after the product row is written: the transaction of
+        // the store must leave neither the product nor its category links behind.
+        Product::created(function (): void {
+            throw new \RuntimeException('category sync failed');
+        });
+
+        $this->withoutExceptionHandling();
+
+        try {
+            $this->postJson(self::ENDPOINT, [
+                'name' => 'A book of tests',
+                'priceFrom' => 10.5,
+                'priceTo' => 20.25,
+                'published' => 'Yes',
+                'categories' => $categories->pluck('id')->all(),
+            ]);
+            $this->fail('The request was expected to throw.');
+        } catch (\RuntimeException) {
+            // The forced failure is the expected outcome.
+        }
+
+        $this->assertDatabaseCount('products', 0);
+        $this->assertDatabaseCount('category_product', 0);
+    }
 }
