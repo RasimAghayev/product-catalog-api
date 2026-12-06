@@ -1,5 +1,5 @@
 {
-    "name": "rasimaghayev/task-briefcompany",
+    "name": "rasimaghayev/product-catalog-api",
     "type": "project",
     "description": "A product catalogue API for a company brief: categories, subcategories and products with a price range.",
     "keywords": ["laravel", "api", "catalogue"],
