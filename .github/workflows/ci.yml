@@ -5,9 +5,9 @@ name: CI
 # installed on the runner.
 on:
   push:
-    branches: [master, test]
+    branches: [main, test]
   pull_request:
-    branches: [master, test]
+    branches: [main, test]
 
 # The pipeline only reads the repository. It never publishes anything and never
 # writes to the GitHub API.
@@ -45,6 +45,20 @@ jobs:
 
       - name: Audit the dependencies
         run: docker compose --env-file var/.env --profile test run --rm --entrypoint composer test audit --no-interaction --abandoned=report
+
+      # Database parity (req #21): the suite also runs against the real engine
+      # and version the app ships with (PostgreSQL 18, built from this repo's
+      # own Dockerfile), so a low-level difference between the in-memory
+      # database of the default run and production cannot break the build.
+      - name: Start the PostgreSQL service
+        run: docker compose --env-file var/.env up -d --wait postgres
+
+      - name: Run the test suite against PostgreSQL
+        run: >
+          docker compose --env-file var/.env --profile test run --rm
+          -e DB_CONNECTION=pgsql -e DB_HOST=postgres -e DB_PORT=5432
+          -e DB_DATABASE=task_brief_company -e DB_USERNAME=app -e DB_PASSWORD=app
+          test
 
       - name: Build the application image
         run: docker compose --env-file var/.env build app
