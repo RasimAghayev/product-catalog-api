@@ -3,6 +3,41 @@
 All notable changes to this project are documented in this file.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## REDESIGN_REPO — remaining debt (2026-12-06)
+
+Branch model, security/quality gates and the Phase 3 debt that was still open.
+
+### Branch model
+- Default branch renamed `master` → `main`; `test` fast-forwarded to `main`;
+  `preview` and `test` kept. Feature/issue PRs target `test`; dependency bots
+  (Dependabot + Renovate) target `preview`.
+
+### Security / quality
+- `composer update` to the latest stable below RC: `laravel/framework`
+  13.43.0 → 13.45.0 (clears the December 2026 Laravel advisories),
+  `symfony/*` → 8.2.0, `phpunit/phpunit` → 13.5.1, `laravel/tinker` → 3.2.0.
+  `composer audit` now reports 0 advisories.
+- CI runs the suite against the real engine (PostgreSQL 18) in addition to the
+  in-memory run (req #21 DB parity).
+
+### Refactor
+- Product create/update + category sync are wrapped in a DB transaction, so a
+  partial failure no longer leaves a product without its categories.
+- `Category::destroy` refuses to delete a category that still has
+  subcategories (previously the children were detached silently).
+- Soft-delete listing/show asymmetry documented as the intended contract
+  (listing keeps trashed products; show/update 404 once trashed).
+- Removed the duplicate `LICENSE.md` (kept `LICENSE`, MIT).
+- `composer.json` package name `rasimaghayev/task-briefcompany` →
+  `rasimaghayev/product-catalog-api`.
+- `Makefile` `ensure-env`/`clean` made Windows-compatible (`make verify` now
+  runs on cmd.exe as well as a POSIX shell).
+
+### Community standards
+- Added `.github/CODEOWNERS`, `SUPPORT.md`, `repo-manifest.yaml`.
+- README updated to the real stack (Laravel 13 / PHP 8.5 / PostgreSQL 18) and
+  the three-branch model.
+
 ## Phase 6 — Dependency upgrade (2026-11-06)
 
 Every runtime, framework, library, dev-tool, base image, and CI action

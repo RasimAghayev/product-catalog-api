@@ -1,0 +1,83 @@
+stages:
+  - validate
+  - build
+  - test
+  - lint
+  - audit
+
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+
+# Reusable Docker-in-Docker execution context mirroring the GitHub Actions
+# Docker quality gates (same docker compose commands, same var/.env convention).
+.docker-gate: &docker-gate
+  image: docker:27.1
+  services:
+    - name: docker:27.1-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+  before_script:
+    - docker info >/dev/null
+
+validate-compose:
+  stage: validate
+  <<: *docker-gate
+  script:
+    - mkdir -p var
+    - cp .env.example var/.env
+    - docker compose --env-file var/.env config --quiet
+
+build-test-image:
+  stage: build
+  <<: *docker-gate
+  script:
+    - docker compose --env-file var/.env build test
+
+run-tests:
+  stage: test
+  <<: *docker-gate
+  script:
+    - docker compose --env-file var/.env --profile test run --rm test
+
+lint:
+  stage: lint
+  <<: *docker-gate
+  script:
+    - docker compose --env-file var/.env --profile test run --rm --entrypoint ./vendor/bin/pint test --test
+
+audit-dependencies:
+  stage: audit
+  <<: *docker-gate
+  script:
+    - docker compose --env-file var/.env --profile test run --rm --entrypoint composer test audit --no-interaction --abandoned=report
+
+postgres-parity:
+  stage: test
+  <<: *docker-gate
+  script:
+    - docker compose --env-file var/.env up -d --wait postgres
+    - >
+      docker compose --env-file var/.env --profile test run --rm
+      -e DB_CONNECTION=pgsql
+      -e DB_HOST=postgres
+      -e DB_PORT=5432
+      -e DB_DATABASE=task_brief_company
+      -e DB_USERNAME=app
+      -e DB_PASSWORD=app
+      test
+  after_script:
+    - docker compose --env-file var/.env down
+
+build-app-image:
+  stage: build
+  <<: *docker-gate
+  script:
+    - docker compose --env-file var/.env build app
+
+build-postgres-image:
+  stage: build
+  <<: *docker-gate
+  script:
+    - docker compose --env-file var/.env build postgres

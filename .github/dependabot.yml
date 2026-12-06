@@ -7,6 +7,7 @@ updates:
       day: "monday"
       time: "06:00"
     open-pull-requests-limit: 10
+    target-branch: "preview"
     labels:
       - "dependencies"
       - "composer"
@@ -21,6 +22,7 @@ updates:
       day: "monday"
       time: "06:00"
     open-pull-requests-limit: 5
+    target-branch: "preview"
     labels:
       - "dependencies"
       - "docker"
@@ -34,6 +36,7 @@ updates:
       day: "monday"
       time: "06:00"
     open-pull-requests-limit: 5
+    target-branch: "preview"
     labels:
       - "dependencies"
       - "github-actions"

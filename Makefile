@@ -5,8 +5,15 @@
 # root. This target creates it from the template the first time only — an
 # existence check, not a file-mtime rule, so a later edit to .env.example
 # never silently overwrites a developer's already-customized var/.env.
+# The recipe is written once per shell: cmd.exe on Windows (GNU Make there
+# runs recipes through cmd) and a POSIX shell everywhere else, so `make` is
+# runnable on Windows without a Unix shell (CLAUDE.md Windows make standard).
 ensure-env:
+ifeq ($(OS),Windows_NT)
+	@if not exist "var\.env" ( if not exist "var" mkdir "var" & copy ".env.example" "var\.env" >NUL & echo Created var\.env from .env.example - edit it if you need non-default values. ) else ( echo var\.env exists - keeping it. )
+else
 	@test -f var/.env || { mkdir -p var && cp .env.example var/.env && echo "Created var/.env from .env.example — edit it if you need non-default values."; }
+endif
 
 COMPOSE := docker compose --env-file var/.env
 
@@ -75,7 +82,11 @@ audit: ensure-env
 clean: ensure-env
 	$(COMPOSE) down --rmi local
 ifeq ($(CONFIRM),1)
+ifeq ($(OS),Windows_NT)
+	@if exist "var\postgres" rmdir /s /q "var\postgres"
+else
 	rm -rf var/postgres
+endif
 	@echo "var/postgres deleted."
 else
 	@echo "var/postgres kept. Re-run as 'make clean CONFIRM=1' to also delete it."

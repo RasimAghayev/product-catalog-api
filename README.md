@@ -5,7 +5,7 @@
 A catalogue API for a company brief: categories with subcategories, and
 products that belong to at least one category and carry a price range.
 
-Laravel 12 on PHP 8.4, PostgreSQL 16, and a Docker Compose stack for the
+Laravel 13 on PHP 8.5, PostgreSQL 18, and a Docker Compose stack for the
 development, the tests and the production build. The API is a JSON API under
 `/api`, and the only page is the welcome page of the framework.
 
@@ -74,7 +74,7 @@ writes a note about it into the log.
 | GET | `/api/category/{id}` | – | One category. |
 | POST | `/api/category` | token | Creates a category. |
 | PUT | `/api/category/{id}` | token | Changes a category. |
-| DELETE | `/api/category/{id}` | token | Deletes a category that no product uses. |
+| DELETE | `/api/category/{id}` | token | Deletes a category that no product uses and that has no subcategory. |
 | GET | `/api/product` | – | The products, a page at a time. |
 | GET | `/api/product/{id}` | – | One product. |
 | POST | `/api/product` | token | Creates a product. |
@@ -113,6 +113,7 @@ request:
 | Test suite | `docker compose --profile test run --rm test` | ✅ |
 | Linter | `pint --test` | ✅ |
 | Dependency audit | `composer audit` | ✅ |
+| Run the suite against PostgreSQL 18 | `docker compose … run test` (pgsql) | ✅ |
 | Build the application image | `docker compose build app` | ✅ |
 | Build the database image | `docker compose build postgres` | ✅ |
 
@@ -121,20 +122,22 @@ installed on it. The workflow reads the repository only, never prints a
 secret and never publishes anything, and `actions/checkout` is pinned to a
 commit hash so the tag cannot move under the pipeline.
 
-Two permanent branches exist: `master` (the released state) and `test` (the
-integration state). A change is delivered as a pull request from a
-`feature/*` branch into `test`, and from `test` into `master`.
+Three permanent branches exist: `main` (the released state, the default
+branch), `preview` (the stabilized integration state, where the dependency
+bots land) and `test` (the integration state). A change is delivered as a pull
+request from a `phase-<n>/<topic>` branch into `test`, promoted `test → preview`
+once green, and `preview → main` for a release.
 
 ## The stack
 
 | Part | Choice |
 |---|---|
-| Language | PHP 8.2 or newer, the image runs 8.4 |
-| Framework | Laravel 12 |
-| Database | PostgreSQL 16, SQLite for the tests |
+| Language | PHP 8.3 or newer, the image runs 8.5 |
+| Framework | Laravel 13 |
+| Database | PostgreSQL 18, SQLite for the in-memory test run (the suite also runs against PostgreSQL 18 in CI) |
 | Authentication | Sanctum, a token per caller |
 | Web server | Apache with the rewrite module, the process runs as `www-data` on port 8080 |
-| Tests | PHPUnit 11, Laravel Pint as the linter |
+| Tests | PHPUnit 13, Laravel Pint as the linter |
 | Dependency audit | `composer audit` |
 
 The base images are pinned by digest, so a rebuild of the project uses the
@@ -149,4 +152,12 @@ same runtime as the last one.
 - **A category cannot be a child of itself.** The rule is not checked by the
   validation, so a cycle of two categories is possible in the data.
 - **The tokens do not expire.** A token is valid until it is removed.
-- **No license file.**
+- **A trashed product stays in the listing.** The product listing includes
+  soft-deleted products (the catalogue history), while a single product
+  answers 404 once trashed — this asymmetry is the intended contract.
+
+## Support
+
+Questions and bug reports belong in the issue tracker. For security issues,
+follow [`SECURITY.md`](SECURITY.md) (private reporting only). See
+[`SUPPORT.md`](SUPPORT.md) for where to ask.
