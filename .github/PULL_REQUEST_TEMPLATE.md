@@ -1,46 +1,73 @@
-# Pull Request Template
+# Pull Request
 
 ## Description
 
-Please include a summary of the change and which issue is fixed. Please also
-include relevant motivation and context.
+What does this PR do? Why is it needed?
 
-Fixes # (issue number)
+## Related Issue
 
-## Type of Change
+Closes #
 
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] Documentation update
-- [ ] Refactoring (no functional changes)
-- [ ] Performance improvement
-- [ ] Test addition or improvement
+## Change Type
+
+- [ ] `feat` - New feature
+- [ ] `fix` - Bug fix
+- [ ] `refactor` - Code restructuring (no behavior change)
+- [ ] `perf` - Performance improvement
+- [ ] `test` - Adding/updating tests
+- [ ] `build` - Build system changes
+- [ ] `ci` - CI/CD changes
+- [ ] `docs` - Documentation only
+- [ ] `chore` - Maintenance
+- [ ] `revert` - Reverting a previous commit
+
+## Verification
+
+**Command run locally:**
+```bash
+make verify
+```
+
+**Exit code:** 
+
+**Test results:**
+- Unit tests: 
+- Integration tests: 
+- Coverage: 
+
+## Tests
+
+- [ ] New tests added for new functionality
+- [ ] Existing tests updated for changes
+- [ ] All tests pass locally (`make test`)
+
+## Documentation
+
+- [ ] README.md updated
+- [ ] docs/DEPLOYMENT.md updated
+- [ ] docs/OPERATIONS.md updated
+- [ ] CHANGELOG.md updated
+- [ ] API docs updated
+- [ ] Code comments updated
+
+## Risk Assessment
+
+**Risk Level**: [Low / Medium / High]
+
+**Potential Impact**:
+
+**Rollback Plan**:
 
 ## Checklist
 
-- [ ] My code follows the project's style guidelines
-- [ ] I have performed a self-review of my own code
-- [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] I have made corresponding changes to the documentation
-- [ ] My changes generate no new warnings or errors
-- [ ] I have added tests that prove my fix is effective or that my feature works
-- [ ] New and existing unit tests pass locally with my changes
-- [ ] Any dependent changes have been merged and published in downstream modules
-
-## Commit Convention
-
-This project uses [Conventional Commits](https://www.conventionalcommits.org/).
-Please ensure your commits follow the format:
-- `feat: ...` for new features
-- `fix: ...` for bug fixes
-- `docs: ...` for documentation changes
-- `refactor: ...` for refactoring
-- `test: ...` for test changes
-- `chore: ...` for maintenance tasks
-
-No AI attribution trailers (`Co-Authored-By`, `Claude-Session`, etc.).
+- [ ] PR title is a Conventional Commit (e.g., `feat(auth): add JWT refresh`)
+- [ ] One logical change per commit
+- [ ] No AI attribution in commits, PR title, or description
+- [ ] `make verify` passes locally
+- [ ] No secrets or sensitive data in changes
+- [ ] Branch named `phase-<n>/<topic>` cut from `test`
+- [ ] Target branch is `test`
 
 ## Additional Notes
 
-Add any additional notes, screenshots, or context here.
+Any additional information, screenshots, or context for reviewers.
