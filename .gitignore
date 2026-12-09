@@ -19,3 +19,10 @@ var/
 Thumbs.db
 .idea/
 .vscode/
+
+# Repo standards: secrets and IDE artifacts (CLAUDE.md)
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
