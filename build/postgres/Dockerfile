@@ -3,7 +3,7 @@
 # The service builds from this file instead of pointing at a registry image
 # (R91). The base image is pinned by digest.
 
-FROM postgres:18-alpine@sha256:b6972e1115a4ff8eba5d7f7d19184926d1e16d7d1136ae1e1a7ebf286da0f015
+FROM postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
 
 # The data directory is a bind mount from var/postgres, so the permissions of
 # the mount point are set on the host side.
