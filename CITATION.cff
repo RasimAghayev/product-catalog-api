@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "product-catalog-api"
+abstract: "A Laravel product catalog API with Docker-first development and community standards"
+type: software
+authors:
+  - family-names: "Aghayev"
+    given-names: "Rasim"
+repository-code: "https://github.com/RasimAghayev/product-catalog-api"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-15"
+keywords: []
