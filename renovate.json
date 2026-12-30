@@ -1,45 +1,28 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
-  "schedule": ["before 6am on monday"],
+  "extends": [
+    "config:recommended"
+  ],
+  "baseBranchPatterns": [
+    "preview"
+  ],
   "timezone": "UTC",
-  "baseBranches": ["preview"],
-  "prConcurrentLimit": 5,
-  "prHourlyLimit": 2,
-  "lockFileMaintenance": {
-    "enabled": true,
-    "schedule": ["before 6am on monday"]
-  },
+  "schedule": [
+    "before 7am on monday"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "dependencyDashboard": true,
   "packageRules": [
     {
-      "matchManagers": ["composer"],
-      "matchDepTypes": ["require-dev"],
-      "groupName": "PHP dev dependencies",
-      "matchUpdateTypes": ["minor", "patch"]
-    },
-    {
-      "matchManagers": ["composer"],
-      "matchUpdateTypes": ["major"],
-      "groupName": null,
-      "labels": ["breaking-change-review"]
-    },
-    {
-      "matchManagers": ["github-actions"],
-      "groupName": "GitHub Actions",
-      "pinDigests": true
-    },
-    {
-      "matchManagers": ["dockerfile"],
-      "groupName": "Docker base images"
-    },
-    {
-      "matchManagers": ["npm"],
-      "enabled": false,
-      "description": "The npm/Vite toolchain at repo root is dead scaffolding (no build step in Docker/CI, no @vite() call in any view) and is scheduled for removal under YAGNI in Phase 7 of this repo's modernization pass. Disabled rather than left to churn out PRs for files about to be deleted; re-enable if that decision is ever reversed."
+      "description": "Dependabot owns these ecosystems (one update bot per ecosystem)",
+      "matchManagers": [
+        "composer",
+        "dockerfile",
+        "github-actions"
+      ],
+      "enabled": false
     }
-  ],
-  "vulnerabilityAlerts": {
-    "enabled": true,
-    "labels": ["security"]
-  }
+  ]
 }
